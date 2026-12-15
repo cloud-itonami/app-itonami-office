@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-office
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.officeooxmlgraph.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-office")
+  (:iri-base "https://itonami.cloud/ns/office-ooxml-graph#")
+
+  (class :office-ooxml-graph/OoxmlPackage
+    (:extends [:kotoba/Resource])
+    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:primary-key :office-ooxml-graph/entityId)
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/packageFormat :office-ooxml-graph/sourcePath :office-ooxml-graph/byteSize :office-ooxml-graph/lastModified :office-ooxml-graph/isEmbedded])
+    (:invariant "Every OoxmlPackage must have a valid packageFormat in {pptx, xlsx, docx} and a positive byteSize.")
+    (:meaning "Guards that an OOXML package is a valid zip archive with recognized OPC content types before graph extraction."))
+
+  (class :office-ooxml-graph/OoxmlPart
+    (:extends [:kotoba/Resource])
+    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:primary-key :office-ooxml-graph/entityId)
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/partName :office-ooxml-graph/contentType :office-ooxml-graph/isTextBearing :office-ooxml-graph/naturalOrder :office-ooxml-graph/extractionTimestamp])
+    (:invariant "nodeCount must be greater than zero and every OoxmlPart linked via coversPart must have isTextBearing equal to true.")
+    (:meaning "Ensures that a CausalGraph covers all text-bearing parts extracted from its source package."))
+
+  (class :office-ooxml-graph/CausalGraph
+    (:extends [:kotoba/Resource])
+    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:primary-key :office-ooxml-graph/entityId)
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/graphVersion :office-ooxml-graph/nodeCount :office-ooxml-graph/edgeCount :office-ooxml-graph/embeddingDepth :office-ooxml-graph/generatedAt])
+    (:invariant "isIdempotent must be true and metadataEscaped must reflect whether the package metadata required escaping during embed.")
+    (:meaning "Enforces that embedding a causal payload into a package is idempotent and does not corrupt existing Office XML parts."))
+
+  (class :office-ooxml-graph/EmbeddedPayload
+    (:extends [:kotoba/Resource])
+    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:primary-key :office-ooxml-graph/entityId)
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/payloadPath :office-ooxml-graph/payloadSize :office-ooxml-graph/isIdempotent :office-ooxml-graph/embedTimestamp :office-ooxml-graph/metadataEscaped])
+    (:invariant "isEscaped must be true when outputFormat is dot or graphml to prevent parser failures.")
+    (:meaning "Guarantees that rendered inspection output escapes special characters for safe DOT, GraphML, and SVG consumption."))
+
+  (class :office-ooxml-graph/VisualOutput
+    (:extends [:kotoba/Resource])
+    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:primary-key :office-ooxml-graph/entityId)
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/outputFormat :office-ooxml-graph/outputPath :office-ooxml-graph/isEscaped :office-ooxml-graph/renderTimestamp :office-ooxml-graph/diagnosisType])
+    (:invariant "naturalOrder must be a non-negative integer and unique across all OoxmlParts linked to the same OoxmlPackage.")
+    (:meaning "Preserves natural ordering of numbered Office parts within a package for deterministic graph reconstruction."))
+
+  (relation :office-ooxml-graph/containsPart
+    (:from :office-ooxml-graph/OoxmlPackage)
+    (:to :office-ooxml-graph/OoxmlPart)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (relation :office-ooxml-graph/extractedFromPackage
+    (:from :office-ooxml-graph/CausalGraph)
+    (:to :office-ooxml-graph/OoxmlPackage)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (relation :office-ooxml-graph/embedsIntoPackage
+    (:from :office-ooxml-graph/EmbeddedPayload)
+    (:to :office-ooxml-graph/OoxmlPackage)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (relation :office-ooxml-graph/rendersFromGraph
+    (:from :office-ooxml-graph/VisualOutput)
+    (:to :office-ooxml-graph/CausalGraph)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (relation :office-ooxml-graph/coversPart
+    (:from :office-ooxml-graph/CausalGraph)
+    (:to :office-ooxml-graph/OoxmlPart)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (action :office-ooxml-graph/extract-ooxml-graph
+    (:target :office-ooxml-graph/CausalGraph)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata."))
+
+  (action :office-ooxml-graph/embed-causal-payload
+    (:target :office-ooxml-graph/EmbeddedPayload)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts."))
+
+  (action :office-ooxml-graph/render-graph-visual
+    (:target :office-ooxml-graph/VisualOutput)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generates DOT, GraphML, or SVG inspection output from a causal graph with proper escaping."))
+
+  (action :office-ooxml-graph/register-ooxml-package
+    (:target :office-ooxml-graph/OoxmlPackage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new OOXML package artifact into the ontology for tracking and downstream processing."))
+
+  (action :office-ooxml-graph/validate-embedded-payload
+    (:target :office-ooxml-graph/EmbeddedPayload)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies that an embedded causal.edn payload is well-formed, idempotent, and metadata-consistent."))
+
+)

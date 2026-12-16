@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerOoxmlPackage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    byteSize: {
-      displayName: 'ByteSize';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,17 +47,17 @@ export namespace registerOoxmlPackage {
       nullable: false;
       type: 'string';
     };
-    isEmbedded: {
-      displayName: 'IsEmbedded';
+    hasEmbeddedPayload: {
+      displayName: 'HasEmbeddedPayload';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     packageFormat: {
       displayName: 'PackageFormat';
@@ -65,11 +65,29 @@ export namespace registerOoxmlPackage {
       nullable: false;
       type: 'string';
     };
-    sourcePath: {
-      displayName: 'SourcePath';
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceFilePath: {
+      displayName: 'SourceFilePath';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    totalPartCount: {
+      displayName: 'TotalPartCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,10 @@ export namespace registerOoxmlPackage {
   };
 
   /**
-   * Registers a new OOXML package artifact into the ontology for tracking and downstream processing.
+   * Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding.
    */
   export interface Params {
-    readonly byteSize: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +119,19 @@ export namespace registerOoxmlPackage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEmbedded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly hasEmbeddedPayload?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly packageFormat: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceFilePath: ActionParam.PrimitiveType<'string'>;
+
+    readonly totalPartCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerOoxmlPackage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new OOXML package artifact into the ontology for tracking and downstream processing.
+     * Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerOoxmlPackage.Params,
@@ -132,29 +156,32 @@ export namespace registerOoxmlPackage {
 }
 
 /**
- * Registers a new OOXML package artifact into the ontology for tracking and downstream processing.
+ * Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} byteSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEmbedded]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasEmbeddedPayload]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} packageFormat
- * @param {ActionParam.PrimitiveType<"string">} sourcePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceFilePath
+ * @param {ActionParam.PrimitiveType<"integer">} [totalPartCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerOoxmlPackage extends ActionDefinition<registerOoxmlPackage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerOoxmlPackage';
-    description: 'Registers a new OOXML package artifact into the ontology for tracking and downstream processing.';
+    description: 'Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding.';
     displayName: 'Register OOXML Package';
     modifiedEntities: {
       OoxmlPackage: {

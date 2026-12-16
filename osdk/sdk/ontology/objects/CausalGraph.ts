@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OoxmlPackage } from './OoxmlPackage.js';
+import type { EmbeddedPayload } from './EmbeddedPayload.js';
 import type { VisualOutput } from './VisualOutput.js';
-import type { OoxmlPart } from './OoxmlPart.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +19,35 @@ import type {
 
 export namespace CausalGraph {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'edgeCount'
     | 'egressPermitted'
-    | 'embeddingDepth'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
+    | 'extractedAt'
     | 'governanceStatus'
-    | 'graphVersion'
+    | 'graphFormat'
+    | 'hasLocalEmbeddings'
     | 'nodeCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredParts: OoxmlPart.ObjectSet;
-    readonly renderedOutput: $SingleLinkAccessor<VisualOutput>;
-    readonly sourcePackages: OoxmlPackage.ObjectSet;
+    readonly payloads: EmbeddedPayload.ObjectSet;
+    readonly sourcePackage: $SingleLinkAccessor<OoxmlPackage>;
+    readonly visuals: VisualOutput.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,12 +69,6 @@ export namespace CausalGraph {
     /**
      *   property status: active
      *
-     *   display name: 'EmbeddingDepth'
-     */
-    readonly embeddingDepth: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -78,9 +81,9 @@ export namespace CausalGraph {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
+     *   display name: 'ExtractedAt'
      */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
+    readonly extractedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -90,15 +93,33 @@ export namespace CausalGraph {
     /**
      *   property status: active
      *
-     *   display name: 'GraphVersion'
+     *   display name: 'GraphFormat'
      */
-    readonly graphVersion: $PropType['string'] | undefined;
+    readonly graphFormat: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'HasLocalEmbeddings'
+     */
+    readonly hasLocalEmbeddings: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'NodeCount'
      */
     readonly nodeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +162,7 @@ export interface CausalGraph extends $ObjectTypeDefinition {
     strictProps: CausalGraph.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CausalGraph';
-    description: 'A portable EDN graph representation extracted from an OOXML package, capturing structural and semantic relationships between parts.';
+    description: 'An EDN graph extracted from OOXML parts, representing document structure, relationships, and semantic edges.';
     displayName: 'Causal Graph';
     icon: {
       type: 'blueprint';
@@ -150,20 +171,26 @@ export interface CausalGraph extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredParts: $ObjectMetadata.Link<OoxmlPart, true>;
-      renderedOutput: $ObjectMetadata.Link<VisualOutput, false>;
-      sourcePackages: $ObjectMetadata.Link<OoxmlPackage, true>;
+      payloads: $ObjectMetadata.Link<EmbeddedPayload, true>;
+      sourcePackage: $ObjectMetadata.Link<OoxmlPackage, false>;
+      visuals: $ObjectMetadata.Link<VisualOutput, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +212,6 @@ export interface CausalGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmbeddingDepth'
-       */
-      embeddingDepth: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -203,9 +224,9 @@ export interface CausalGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
+       *   display name: 'ExtractedAt'
        */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      extractedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +236,33 @@ export interface CausalGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphVersion'
+       *   display name: 'GraphFormat'
        */
-      graphVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      graphFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'HasLocalEmbeddings'
+       */
+      hasLocalEmbeddings: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'NodeCount'
        */
       nodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

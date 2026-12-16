@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OoxmlPart } from './OoxmlPart.js';
 import type { CausalGraph } from './CausalGraph.js';
 import type { EmbeddedPayload } from './EmbeddedPayload.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,32 +21,37 @@ import type {
 
 export namespace OoxmlPackage {
   export type PropertyKeys =
-    | 'byteSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEmbedded'
-    | 'lastModified'
+    | 'hasEmbeddedPayload'
+    | 'ontologyVerificationState'
     | 'packageFormat'
-    | 'sourcePath'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'sourceFilePath'
+    | 'totalPartCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly derivedGraph: $SingleLinkAccessor<CausalGraph>;
-    readonly embeddedPayload: $SingleLinkAccessor<EmbeddedPayload>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly embeddingPayload: $SingleLinkAccessor<EmbeddedPayload>;
+    readonly graphs: CausalGraph.ObjectSet;
     readonly parts: OoxmlPart.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +85,15 @@ export namespace OoxmlPackage {
     /**
      *   property status: active
      *
-     *   display name: 'IsEmbedded'
+     *   display name: 'HasEmbeddedPayload'
      */
-    readonly isEmbedded: $PropType['boolean'] | undefined;
+    readonly hasEmbeddedPayload: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +103,27 @@ export namespace OoxmlPackage {
     /**
      *   property status: active
      *
-     *   display name: 'SourcePath'
+     *   display name: 'RegisteredAt'
      */
-    readonly sourcePath: $PropType['string'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFilePath'
+     */
+    readonly sourceFilePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalPartCount'
+     */
+    readonly totalPartCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +166,7 @@ export interface OoxmlPackage extends $ObjectTypeDefinition {
     strictProps: OoxmlPackage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OoxmlPackage';
-    description: 'A Microsoft Office Open XML zip package (.pptx, .xlsx, .docx) that serves as the source artifact for graph extraction and embedding.';
+    description: 'A Microsoft Office Open XML zip package (.pptx, .xlsx, .docx) registered for graph extraction and embedding.';
     displayName: 'OOXML Package';
     icon: {
       type: 'blueprint';
@@ -150,15 +175,17 @@ export interface OoxmlPackage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      derivedGraph: $ObjectMetadata.Link<CausalGraph, false>;
-      embeddedPayload: $ObjectMetadata.Link<EmbeddedPayload, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      embeddingPayload: $ObjectMetadata.Link<EmbeddedPayload, false>;
+      graphs: $ObjectMetadata.Link<CausalGraph, true>;
       parts: $ObjectMetadata.Link<OoxmlPart, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,9 +194,9 @@ export interface OoxmlPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'CanonicalTargetId'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +230,15 @@ export interface OoxmlPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEmbedded'
+       *   display name: 'HasEmbeddedPayload'
        */
-      isEmbedded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasEmbeddedPayload: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +248,27 @@ export interface OoxmlPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourcePath'
+       *   display name: 'RegisteredAt'
        */
-      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFilePath'
+       */
+      sourceFilePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalPartCount'
+       */
+      totalPartCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

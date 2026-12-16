@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace embedCausalPayload {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,10 +29,10 @@ export namespace embedCausalPayload {
       nullable: false;
       type: 'boolean';
     };
-    embedTimestamp: {
-      displayName: 'EmbedTimestamp';
+    embeddedAt: {
+      displayName: 'EmbeddedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     entityId: {
@@ -53,23 +59,35 @@ export namespace embedCausalPayload {
       nullable: false;
       type: 'boolean';
     };
-    metadataEscaped: {
-      displayName: 'MetadataEscaped';
+    metadataPreserved: {
+      displayName: 'MetadataPreserved';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    payloadPath: {
-      displayName: 'PayloadPath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    payloadDigest: {
+      displayName: 'PayloadDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    payloadSize: {
-      displayName: 'PayloadSize';
+    payloadSizeBytes: {
+      displayName: 'PayloadSizeBytes';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace embedCausalPayload {
   };
 
   /**
-   * Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts.
+   * Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly embedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly embeddedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +123,15 @@ export namespace embedCausalPayload {
 
     readonly isIdempotent: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly metadataEscaped?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly metadataPreserved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly payloadPath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly payloadSize: ActionParam.PrimitiveType<'integer'>;
+    readonly payloadDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly payloadSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace embedCausalPayload {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts.
+     * Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: embedCausalPayload.Params,
@@ -132,29 +156,32 @@ export namespace embedCausalPayload {
 }
 
 /**
- * Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts.
+ * Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [embedTimestamp]
+ * @param {ActionParam.PrimitiveType<"timestamp">} embeddedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isIdempotent
- * @param {ActionParam.PrimitiveType<"boolean">} [metadataEscaped]
- * @param {ActionParam.PrimitiveType<"string">} payloadPath
- * @param {ActionParam.PrimitiveType<"integer">} payloadSize
+ * @param {ActionParam.PrimitiveType<"boolean">} [metadataPreserved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} payloadDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [payloadSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface embedCausalPayload extends ActionDefinition<embedCausalPayload.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'embedCausalPayload';
-    description: 'Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts.';
+    description: 'Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts.';
     displayName: 'Embed Causal Payload';
     modifiedEntities: {
       EmbeddedPayload: {

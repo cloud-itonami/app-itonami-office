@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OoxmlPackage } from './OoxmlPackage.js';
-import type { CausalGraph } from './CausalGraph.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,39 @@ import type {
 
 export namespace OoxmlPart {
   export type PropertyKeys =
+    | 'byteSize'
+    | 'canonicalTargetId'
     | 'contentType'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'extractionTimestamp'
     | 'governanceStatus'
     | 'isTextBearing'
     | 'naturalOrder'
+    | 'ontologyVerificationState'
     | 'partName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly parentPackage: $SingleLinkAccessor<OoxmlPackage>;
-    readonly sourceGraph: $SingleLinkAccessor<CausalGraph>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ByteSize'
+     */
+    readonly byteSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,12 +83,6 @@ export namespace OoxmlPart {
     /**
      *   property status: active
      *
-     *   display name: 'ExtractionTimestamp'
-     */
-    readonly extractionTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -94,9 +101,21 @@ export namespace OoxmlPart {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PartName'
      */
     readonly partName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface OoxmlPart extends $ObjectTypeDefinition {
     strictProps: OoxmlPart.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OoxmlPart';
-    description: 'An individual named part within an OOXML package, such as a slide, sheet, or document body, extracted into the EDN graph.';
+    description: 'An individual zip entry within an OOXML package, representing a document part such as a slide, sheet, or section.';
     displayName: 'OOXML Part';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,30 @@ export interface OoxmlPart extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentPackage: $ObjectMetadata.Link<OoxmlPackage, false>;
-      sourceGraph: $ObjectMetadata.Link<CausalGraph, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ByteSize'
+       */
+      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +224,6 @@ export interface OoxmlPart extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExtractionTimestamp'
-       */
-      extractionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,9 +242,21 @@ export interface OoxmlPart extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PartName'
        */
       partName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

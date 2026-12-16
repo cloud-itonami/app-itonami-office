@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-office")
   (:iri-base "https://itonami.cloud/ns/office-ooxml-graph#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :office-ooxml-graph/OoxmlPackage
     (:extends [:kotoba/Resource])
-    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :office-ooxml-graph/entityId)
-    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/packageFormat :office-ooxml-graph/sourcePath :office-ooxml-graph/byteSize :office-ooxml-graph/lastModified :office-ooxml-graph/isEmbedded])
-    (:invariant "Every OoxmlPackage must have a valid packageFormat in {pptx, xlsx, docx} and a positive byteSize.")
-    (:meaning "Guards that an OOXML package is a valid zip archive with recognized OPC content types before graph extraction."))
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/packageFormat :office-ooxml-graph/sourceFilePath :office-ooxml-graph/registeredAt :office-ooxml-graph/hasEmbeddedPayload :office-ooxml-graph/totalPartCount])
+    (:invariant "A package must be registered before any part extraction or payload embedding can occur; embedding requires a valid causal graph from the sam")
+    (:meaning "governance"))
 
   (class :office-ooxml-graph/OoxmlPart
     (:extends [:kotoba/Resource])
-    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :office-ooxml-graph/entityId)
-    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/partName :office-ooxml-graph/contentType :office-ooxml-graph/isTextBearing :office-ooxml-graph/naturalOrder :office-ooxml-graph/extractionTimestamp])
-    (:invariant "nodeCount must be greater than zero and every OoxmlPart linked via coversPart must have isTextBearing equal to true.")
-    (:meaning "Ensures that a CausalGraph covers all text-bearing parts extracted from its source package."))
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/partName :office-ooxml-graph/contentType :office-ooxml-graph/isTextBearing :office-ooxml-graph/naturalOrder :office-ooxml-graph/byteSize])
+    (:invariant "A causal graph must have at least one node and zero or more edges; node and edge counts must be non-negative integers consistent with extrac")
+    (:meaning "data-quality"))
 
   (class :office-ooxml-graph/CausalGraph
     (:extends [:kotoba/Resource])
-    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :office-ooxml-graph/entityId)
-    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/graphVersion :office-ooxml-graph/nodeCount :office-ooxml-graph/edgeCount :office-ooxml-graph/embeddingDepth :office-ooxml-graph/generatedAt])
-    (:invariant "isIdempotent must be true and metadataEscaped must reflect whether the package metadata required escaping during embed.")
-    (:meaning "Enforces that embedding a causal payload into a package is idempotent and does not corrupt existing Office XML parts."))
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/graphFormat :office-ooxml-graph/nodeCount :office-ooxml-graph/edgeCount :office-ooxml-graph/extractedAt :office-ooxml-graph/hasLocalEmbeddings])
+    (:invariant "Re-embedding an identical payload into the same package must produce isIdempotent=true and preserve the original payloadDigest.")
+    (:meaning "idempotency"))
 
   (class :office-ooxml-graph/EmbeddedPayload
     (:extends [:kotoba/Resource])
-    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :office-ooxml-graph/entityId)
-    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/payloadPath :office-ooxml-graph/payloadSize :office-ooxml-graph/isIdempotent :office-ooxml-graph/embedTimestamp :office-ooxml-graph/metadataEscaped])
-    (:invariant "isEscaped must be true when outputFormat is dot or graphml to prevent parser failures.")
-    (:meaning "Guarantees that rendered inspection output escapes special characters for safe DOT, GraphML, and SVG consumption."))
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/payloadDigest :office-ooxml-graph/embeddedAt :office-ooxml-graph/isIdempotent :office-ooxml-graph/payloadSizeBytes :office-ooxml-graph/metadataPreserved])
+    (:invariant "All DOT, GraphML, and SVG inspection output must have isEscaped=true before being stored as a VisualOutput to prevent injection.")
+    (:meaning "safety"))
 
   (class :office-ooxml-graph/VisualOutput
     (:extends [:kotoba/Resource])
-    (:implements [:office-ooxml-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :office-ooxml-graph/entityId)
-    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/outputFormat :office-ooxml-graph/outputPath :office-ooxml-graph/isEscaped :office-ooxml-graph/renderTimestamp :office-ooxml-graph/diagnosisType])
-    (:invariant "naturalOrder must be a non-negative integer and unique across all OoxmlParts linked to the same OoxmlPackage.")
-    (:meaning "Preserves natural ordering of numbered Office parts within a package for deterministic graph reconstruction."))
+    (:required [:office-ooxml-graph/entityId :office-ooxml-graph/renderFormat :office-ooxml-graph/renderedAt :office-ooxml-graph/outputFilePath :office-ooxml-graph/isEscaped :office-ooxml-graph/diagnosisType])
+    (:invariant "Natural ordering indices within a package must form a contiguous sequence starting from zero with no gaps or duplicates.")
+    (:meaning "structural"))
 
-  (relation :office-ooxml-graph/containsPart
+  (relation :office-ooxml-graph/containsOoxmlPart
     (:from :office-ooxml-graph/OoxmlPackage)
     (:to :office-ooxml-graph/OoxmlPart)
     (:foreign-key :office-ooxml-graph/entityId))
 
-  (relation :office-ooxml-graph/extractedFromPackage
-    (:from :office-ooxml-graph/CausalGraph)
-    (:to :office-ooxml-graph/OoxmlPackage)
+  (relation :office-ooxml-graph/producesCausalGraph
+    (:from :office-ooxml-graph/OoxmlPackage)
+    (:to :office-ooxml-graph/CausalGraph)
     (:foreign-key :office-ooxml-graph/entityId))
 
-  (relation :office-ooxml-graph/embedsIntoPackage
+  (relation :office-ooxml-graph/embedsPayload
+    (:from :office-ooxml-graph/CausalGraph)
+    (:to :office-ooxml-graph/EmbeddedPayload)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (relation :office-ooxml-graph/rendersVisual
+    (:from :office-ooxml-graph/CausalGraph)
+    (:to :office-ooxml-graph/VisualOutput)
+    (:foreign-key :office-ooxml-graph/entityId))
+
+  (relation :office-ooxml-graph/targetsPackage
     (:from :office-ooxml-graph/EmbeddedPayload)
     (:to :office-ooxml-graph/OoxmlPackage)
     (:foreign-key :office-ooxml-graph/entityId))
 
-  (relation :office-ooxml-graph/rendersFromGraph
-    (:from :office-ooxml-graph/VisualOutput)
-    (:to :office-ooxml-graph/CausalGraph)
-    (:foreign-key :office-ooxml-graph/entityId))
+  (cross-relation :office-ooxml-graph/officeOoxmlGraphToRepositoryAnchor
+    (:from :office-ooxml-graph/OoxmlPackage)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :office-ooxml-graph/repositoryAnchorId))
 
-  (relation :office-ooxml-graph/coversPart
-    (:from :office-ooxml-graph/CausalGraph)
-    (:to :office-ooxml-graph/OoxmlPart)
-    (:foreign-key :office-ooxml-graph/entityId))
-
-  (action :office-ooxml-graph/extract-ooxml-graph
-    (:target :office-ooxml-graph/CausalGraph)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata."))
-
-  (action :office-ooxml-graph/embed-causal-payload
-    (:target :office-ooxml-graph/EmbeddedPayload)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts."))
-
-  (action :office-ooxml-graph/render-graph-visual
-    (:target :office-ooxml-graph/VisualOutput)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Generates DOT, GraphML, or SVG inspection output from a causal graph with proper escaping."))
+  (cross-relation :office-ooxml-graph/officeOoxmlGraphToCanonicalParent
+    (:from :office-ooxml-graph/OoxmlPackage)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :office-ooxml-graph/canonicalTargetId))
 
   (action :office-ooxml-graph/register-ooxml-package
     (:target :office-ooxml-graph/OoxmlPackage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new OOXML package artifact into the ontology for tracking and downstream processing."))
+    (:meaning "Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding."))
+
+  (action :office-ooxml-graph/extract-ooxml-graph
+    (:target :office-ooxml-graph/CausalGraph)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering."))
+
+  (action :office-ooxml-graph/embed-causal-payload
+    (:target :office-ooxml-graph/EmbeddedPayload)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts."))
+
+  (action :office-ooxml-graph/render-graph-visual
+    (:target :office-ooxml-graph/VisualOutput)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Render a causal graph into DOT, GraphML, or SVG format with proper escaping for inspection output."))
 
   (action :office-ooxml-graph/validate-embedded-payload
     (:target :office-ooxml-graph/EmbeddedPayload)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verifies that an embedded causal.edn payload is well-formed, idempotent, and metadata-consistent."))
+    (:meaning "Validate the integrity and digest of an embedded ocz/causal.edn payload, checking idempotency and metadata preservation."))
 
 )

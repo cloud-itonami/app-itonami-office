@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CausalGraph } from './CausalGraph.js';
 import type { OoxmlPackage } from './OoxmlPackage.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,24 +18,34 @@ import type {
 
 export namespace EmbeddedPayload {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'embedTimestamp'
+    | 'embeddedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isIdempotent'
-    | 'metadataEscaped'
-    | 'payloadPath'
-    | 'payloadSize'
+    | 'metadataPreserved'
+    | 'ontologyVerificationState'
+    | 'payloadDigest'
+    | 'payloadSizeBytes'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly sourceGraph: $SingleLinkAccessor<CausalGraph>;
     readonly targetPackages: OoxmlPackage.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +61,9 @@ export namespace EmbeddedPayload {
     /**
      *   property status: active
      *
-     *   display name: 'EmbedTimestamp'
+     *   display name: 'EmbeddedAt'
      */
-    readonly embedTimestamp: $PropType['timestamp'] | undefined;
+    readonly embeddedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +91,33 @@ export namespace EmbeddedPayload {
     /**
      *   property status: active
      *
-     *   display name: 'MetadataEscaped'
+     *   display name: 'MetadataPreserved'
      */
-    readonly metadataEscaped: $PropType['boolean'] | undefined;
+    readonly metadataPreserved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSize'
+     *   display name: 'PayloadDigest'
      */
-    readonly payloadSize: $PropType['integer'] | undefined;
+    readonly payloadDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayloadSizeBytes'
+     */
+    readonly payloadSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface EmbeddedPayload extends $ObjectTypeDefinition {
     strictProps: EmbeddedPayload.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EmbeddedPayload';
-    description: 'Theocz/causal.edn payload embedded back into an OOXML package as a non-destructive addition without rewriting existing Office XML parts.';
+    description: 'An ocz/causal.edn payload embedded back into an OOXML package for non-destructive round-trip storage.';
     displayName: 'Embedded Payload';
     icon: {
       type: 'blueprint';
@@ -146,18 +169,25 @@ export interface EmbeddedPayload extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      sourceGraph: $ObjectMetadata.Link<CausalGraph, false>;
       targetPackages: $ObjectMetadata.Link<OoxmlPackage, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +203,9 @@ export interface EmbeddedPayload extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmbedTimestamp'
+       *   display name: 'EmbeddedAt'
        */
-      embedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      embeddedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +233,33 @@ export interface EmbeddedPayload extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MetadataEscaped'
+       *   display name: 'MetadataPreserved'
        */
-      metadataEscaped: $PropertyDef<'boolean', 'nullable', 'single'>;
+      metadataPreserved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadPath'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSize'
+       *   display name: 'PayloadDigest'
        */
-      payloadSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayloadSizeBytes'
+       */
+      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

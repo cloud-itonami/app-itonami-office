@@ -1,0 +1,72 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-office
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.officeooxmlgraph.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-office")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 10)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.ja.md")
+    (:md/role :doc)
+    (:md/bytes 939)
+    (:md/sha256 "db832b5a0025a539134843440aa667728023fc95c112b6295e4221b9165345f4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2833)
+    (:md/sha256 "7edd7760116a5b6d4d7e3b07fa5e451bec840c8bdc8493f8353ea43caf61c765"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "android-host/README.md")
+    (:md/role :readme)
+    (:md/bytes 2020)
+    (:md/sha256 "5b9a6eb39b4ba04a104891b5ad8633116a5bdcca4440ff915691b97515add6f4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "android-host/vendor/awai-ui/README.md")
+    (:md/role :readme)
+    (:md/bytes 6189)
+    (:md/sha256 "efb54fc78b76c3af4e4a25f3132ace139b5f0dec9f2855187f81824af3de35cb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/adr/0001-causal-graph-ir.md")
+    (:md/role :adr)
+    (:md/bytes 3779)
+    (:md/sha256 "8b9ddfbd5777994d4e118fb77978293a233b7e66bfe407435dc5469b0fea7837"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/adr/0002-local-embeddings.md")
+    (:md/role :adr)
+    (:md/bytes 3702)
+    (:md/sha256 "7d1ce1f715ce813a3532d0ff14213cf440f68961f4dd6ec34a8386d7085e3abc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/adr/0003-edge-llm-tiering.md")
+    (:md/role :adr)
+    (:md/bytes 3771)
+    (:md/sha256 "49d125308646d2b24611f98727ba58afc20e8bfabea1401043a7ed145ee818f7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "docs/adr/0004-ooxml-embedding.md")
+    (:md/role :adr)
+    (:md/bytes 3514)
+    (:md/sha256 "fbcf4b97ec1ebead89ad80d8da59832b435fdae7de48295da9f978d8fc60b651"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/adr/0005-tensor-network.md")
+    (:md/role :adr)
+    (:md/bytes 4004)
+    (:md/sha256 "81567f0c4d28c9be8f347eb651b386688853ac3cd895fc9f4b91a39505c63bb1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "docs/adr/0006-browser-demo-stack.md")
+    (:md/role :adr)
+    (:md/bytes 3555)
+    (:md/sha256 "9a2f99e94f41b373ec6460a4f6b5ed4adea1977dd4a58251fc055dad94d7aa3a"))
+
+)

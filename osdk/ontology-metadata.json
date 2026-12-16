@@ -2,7 +2,7 @@
   "actionTypes": {
     "embed-causal-payload": {
       "apiName": "embed-causal-payload",
-      "description": "Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts.",
+      "description": "Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts.",
       "displayName": "Embed Causal Payload",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -29,13 +38,13 @@
           "required": true,
           "typeClasses": []
         },
-        "embedTimestamp": {
+        "embeddedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EmbedTimestamp",
-          "required": false,
+          "displayName": "EmbeddedAt",
+          "required": true,
           "typeClasses": []
         },
         "entityId": {
@@ -118,31 +127,49 @@
           "required": true,
           "typeClasses": []
         },
-        "metadataEscaped": {
+        "metadataPreserved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "MetadataEscaped",
+          "displayName": "MetadataPreserved",
           "required": false,
           "typeClasses": []
         },
-        "payloadPath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadPath",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayloadDigest",
           "required": true,
           "typeClasses": []
         },
-        "payloadSize": {
+        "payloadSizeBytes": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PayloadSize",
-          "required": true,
+          "displayName": "PayloadSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "extract-ooxml-graph": {
       "apiName": "extract-ooxml-graph",
-      "description": "Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata.",
+      "description": "Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering.",
       "displayName": "Extract OOXML Graph",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -205,15 +241,6 @@
           "required": true,
           "typeClasses": []
         },
-        "embeddingDepth": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EmbeddingDepth",
-          "required": false,
-          "typeClasses": []
-        },
         "entityId": {
           "dataType": {
             "type": "string"
@@ -250,12 +277,12 @@
             }
           }
         },
-        "generatedAt": {
+        "extractedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "GeneratedAt",
+          "displayName": "ExtractedAt",
           "required": false,
           "typeClasses": []
         },
@@ -294,13 +321,22 @@
             }
           }
         },
-        "graphVersion": {
+        "graphFormat": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GraphVersion",
+          "displayName": "GraphFormat",
           "required": true,
+          "typeClasses": []
+        },
+        "hasLocalEmbeddings": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "HasLocalEmbeddings",
+          "required": false,
           "typeClasses": []
         },
         "nodeCount": {
@@ -310,6 +346,24 @@
           "description": "",
           "displayName": "NodeCount",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +390,7 @@
     },
     "register-ooxml-package": {
       "apiName": "register-ooxml-package",
-      "description": "Registers a new OOXML package artifact into the ontology for tracking and downstream processing.",
+      "description": "Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding.",
       "displayName": "Register OOXML Package",
       "operations": [
         {
@@ -345,13 +399,13 @@
         }
       ],
       "parameters": {
-        "byteSize": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ByteSize",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -443,21 +497,21 @@
             }
           }
         },
-        "isEmbedded": {
+        "hasEmbeddedPayload": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsEmbedded",
+          "displayName": "HasEmbeddedPayload",
           "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -470,13 +524,40 @@
           "required": true,
           "typeClasses": []
         },
-        "sourcePath": {
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourcePath",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceFilePath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceFilePath",
           "required": true,
+          "typeClasses": []
+        },
+        "totalPartCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalPartCount",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +584,7 @@
     },
     "render-graph-visual": {
       "apiName": "render-graph-visual",
-      "description": "Generates DOT, GraphML, or SVG inspection output from a causal graph with proper escaping.",
+      "description": "Render a causal graph into DOT, GraphML, or SVG format with proper escaping for inspection output.",
       "displayName": "Render Graph Visual",
       "operations": [
         {
@@ -512,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -616,33 +706,51 @@
           },
           "description": "",
           "displayName": "IsEscaped",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "outputFormat": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OutputFormat",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "outputPath": {
+        "outputFilePath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OutputPath",
+          "displayName": "OutputFilePath",
           "required": true,
           "typeClasses": []
         },
-        "renderTimestamp": {
+        "renderFormat": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RenderFormat",
+          "required": true,
+          "typeClasses": []
+        },
+        "renderedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RenderTimestamp",
+          "displayName": "RenderedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -670,7 +778,7 @@
     },
     "validate-embedded-payload": {
       "apiName": "validate-embedded-payload",
-      "description": "Verifies that an embedded causal.edn payload is well-formed, idempotent, and metadata-consistent.",
+      "description": "Validate the integrity and digest of an embedded ocz/causal.edn payload, checking idempotency and metadata preservation.",
       "displayName": "Validate Embedded Payload",
       "operations": [
         {
@@ -679,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -697,13 +814,13 @@
           "required": true,
           "typeClasses": []
         },
-        "embedTimestamp": {
+        "embeddedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EmbedTimestamp",
-          "required": false,
+          "displayName": "EmbeddedAt",
+          "required": true,
           "typeClasses": []
         },
         "entityId": {
@@ -786,31 +903,49 @@
           "required": true,
           "typeClasses": []
         },
-        "metadataEscaped": {
+        "metadataPreserved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "MetadataEscaped",
+          "displayName": "MetadataPreserved",
           "required": false,
           "typeClasses": []
         },
-        "payloadPath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadPath",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayloadDigest",
           "required": true,
           "typeClasses": []
         },
-        "payloadSize": {
+        "payloadSizeBytes": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PayloadSize",
-          "required": true,
+          "displayName": "PayloadSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -838,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-office under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CausalGraph": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,28 +1084,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourcePackages",
-          "cardinality": "MANY",
-          "displayName": "sourcePackages",
-          "linkTypeRid": "ri.CausalGraph.extracted-from-package.OoxmlPackage",
+          "apiName": "sourcePackage",
+          "cardinality": "ONE",
+          "displayName": "sourcePackage",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OoxmlPackage.produces-causal-graph.CausalGraph",
           "objectTypeApiName": "OoxmlPackage",
           "status": "ACTIVE"
         },
         {
-          "apiName": "renderedOutput",
-          "cardinality": "ONE",
-          "displayName": "renderedOutput",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VisualOutput.renders-from-graph.CausalGraph",
-          "objectTypeApiName": "VisualOutput",
+          "apiName": "payloads",
+          "cardinality": "MANY",
+          "displayName": "payloads",
+          "linkTypeRid": "ri.CausalGraph.embeds-payload.EmbeddedPayload",
+          "objectTypeApiName": "EmbeddedPayload",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coveredParts",
+          "apiName": "visuals",
           "cardinality": "MANY",
-          "displayName": "coveredParts",
-          "linkTypeRid": "ri.CausalGraph.covers-part.OoxmlPart",
-          "objectTypeApiName": "OoxmlPart",
+          "displayName": "visuals",
+          "linkTypeRid": "ri.CausalGraph.renders-visual.VisualOutput",
+          "objectTypeApiName": "VisualOutput",
           "status": "ACTIVE"
         }
       ],
@@ -986,7 +1113,7 @@
         "aliases": [],
         "apiName": "CausalGraph",
         "datasources": [],
-        "description": "A portable EDN graph representation extracted from an OOXML package, capturing structural and semantic relationships between parts.",
+        "description": "An EDN graph extracted from OOXML parts, representing document structure, relationships, and semantic edges.",
         "displayName": "Causal Graph",
         "icon": {
           "color": "#2D72D2",
@@ -996,6 +1123,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CausalGraph.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1032,18 +1171,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "embeddingDepth": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EmbeddingDepth",
-            "rid": "ri.CausalGraph.embeddingDepth",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
@@ -1068,12 +1195,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generatedAt": {
+          "extractedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "GeneratedAt",
-            "rid": "ri.CausalGraph.generatedAt",
+            "displayName": "ExtractedAt",
+            "rid": "ri.CausalGraph.extractedAt",
             "status": {
               "type": "active"
             },
@@ -1092,12 +1219,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "graphVersion": {
+          "graphFormat": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GraphVersion",
-            "rid": "ri.CausalGraph.graphVersion",
+            "displayName": "GraphFormat",
+            "rid": "ri.CausalGraph.graphFormat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "hasLocalEmbeddings": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "HasLocalEmbeddings",
+            "rid": "ri.CausalGraph.hasLocalEmbeddings",
             "status": {
               "type": "active"
             },
@@ -1110,6 +1249,30 @@
             },
             "displayName": "NodeCount",
             "rid": "ri.CausalGraph.nodeCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CausalGraph.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CausalGraph.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1150,7 +1313,7 @@
     "EmbeddedPayload": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1159,10 +1322,19 @@
       },
       "linkTypes": [
         {
+          "apiName": "sourceGraph",
+          "cardinality": "ONE",
+          "displayName": "sourceGraph",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CausalGraph.embeds-payload.EmbeddedPayload",
+          "objectTypeApiName": "CausalGraph",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "targetPackages",
           "cardinality": "MANY",
           "displayName": "targetPackages",
-          "linkTypeRid": "ri.EmbeddedPayload.embeds-into-package.OoxmlPackage",
+          "linkTypeRid": "ri.EmbeddedPayload.targets-package.OoxmlPackage",
           "objectTypeApiName": "OoxmlPackage",
           "status": "ACTIVE"
         }
@@ -1171,7 +1343,7 @@
         "aliases": [],
         "apiName": "EmbeddedPayload",
         "datasources": [],
-        "description": "Theocz/causal.edn payload embedded back into an OOXML package as a non-destructive addition without rewriting existing Office XML parts.",
+        "description": "An ocz/causal.edn payload embedded back into an OOXML package for non-destructive round-trip storage.",
         "displayName": "Embedded Payload",
         "icon": {
           "color": "#2D72D2",
@@ -1181,6 +1353,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EmbeddedPayload.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1205,12 +1389,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "embedTimestamp": {
+          "embeddedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EmbedTimestamp",
-            "rid": "ri.EmbeddedPayload.embedTimestamp",
+            "displayName": "EmbeddedAt",
+            "rid": "ri.EmbeddedPayload.embeddedAt",
             "status": {
               "type": "active"
             },
@@ -1265,36 +1449,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "metadataEscaped": {
+          "metadataPreserved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "MetadataEscaped",
-            "rid": "ri.EmbeddedPayload.metadataEscaped",
+            "displayName": "MetadataPreserved",
+            "rid": "ri.EmbeddedPayload.metadataPreserved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadPath",
-            "rid": "ri.EmbeddedPayload.payloadPath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EmbeddedPayload.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadSize": {
+          "payloadDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayloadDigest",
+            "rid": "ri.EmbeddedPayload.payloadDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadSizeBytes": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PayloadSize",
-            "rid": "ri.EmbeddedPayload.payloadSize",
+            "displayName": "PayloadSizeBytes",
+            "rid": "ri.EmbeddedPayload.payloadSizeBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EmbeddedPayload.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1335,7 +1543,7 @@
     "OoxmlPackage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1347,26 +1555,43 @@
           "apiName": "parts",
           "cardinality": "MANY",
           "displayName": "parts",
-          "linkTypeRid": "ri.OoxmlPackage.contains-part.OoxmlPart",
+          "linkTypeRid": "ri.OoxmlPackage.contains-ooxml-part.OoxmlPart",
           "objectTypeApiName": "OoxmlPart",
           "status": "ACTIVE"
         },
         {
-          "apiName": "derivedGraph",
-          "cardinality": "ONE",
-          "displayName": "derivedGraph",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CausalGraph.extracted-from-package.OoxmlPackage",
+          "apiName": "graphs",
+          "cardinality": "MANY",
+          "displayName": "graphs",
+          "linkTypeRid": "ri.OoxmlPackage.produces-causal-graph.CausalGraph",
           "objectTypeApiName": "CausalGraph",
           "status": "ACTIVE"
         },
         {
-          "apiName": "embeddedPayload",
+          "apiName": "embeddingPayload",
           "cardinality": "ONE",
-          "displayName": "embeddedPayload",
+          "displayName": "embeddingPayload",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EmbeddedPayload.embeds-into-package.OoxmlPackage",
+          "linkTypeRid": "ri.EmbeddedPayload.targets-package.OoxmlPackage",
           "objectTypeApiName": "EmbeddedPayload",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.office-ooxml-graph-to-repository-anchor.OoxmlPackage",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.office-ooxml-graph-to-canonical-parent.OoxmlPackage",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1374,7 +1599,7 @@
         "aliases": [],
         "apiName": "OoxmlPackage",
         "datasources": [],
-        "description": "A Microsoft Office Open XML zip package (.pptx, .xlsx, .docx) that serves as the source artifact for graph extraction and embedding.",
+        "description": "A Microsoft Office Open XML zip package (.pptx, .xlsx, .docx) registered for graph extraction and embedding.",
         "displayName": "OOXML Package",
         "icon": {
           "color": "#2D72D2",
@@ -1384,12 +1609,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "byteSize": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ByteSize",
-            "rid": "ri.OoxmlPackage.byteSize",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OoxmlPackage.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1456,24 +1681,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEmbedded": {
+          "hasEmbeddedPayload": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsEmbedded",
-            "rid": "ri.OoxmlPackage.isEmbedded",
+            "displayName": "HasEmbeddedPayload",
+            "rid": "ri.OoxmlPackage.hasEmbeddedPayload",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastModified",
-            "rid": "ri.OoxmlPackage.lastModified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OoxmlPackage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1492,12 +1717,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourcePath": {
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.OoxmlPackage.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourcePath",
-            "rid": "ri.OoxmlPackage.sourcePath",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OoxmlPackage.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceFilePath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceFilePath",
+            "rid": "ri.OoxmlPackage.sourceFilePath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalPartCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalPartCount",
+            "rid": "ri.OoxmlPackage.totalPartCount",
             "status": {
               "type": "active"
             },
@@ -1538,7 +1799,7 @@
     "OoxmlPart": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1551,17 +1812,8 @@
           "cardinality": "ONE",
           "displayName": "parentPackage",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OoxmlPackage.contains-part.OoxmlPart",
+          "linkTypeRid": "ri.OoxmlPackage.contains-ooxml-part.OoxmlPart",
           "objectTypeApiName": "OoxmlPackage",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sourceGraph",
-          "cardinality": "ONE",
-          "displayName": "sourceGraph",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CausalGraph.covers-part.OoxmlPart",
-          "objectTypeApiName": "CausalGraph",
           "status": "ACTIVE"
         }
       ],
@@ -1569,7 +1821,7 @@
         "aliases": [],
         "apiName": "OoxmlPart",
         "datasources": [],
-        "description": "An individual named part within an OOXML package, such as a slide, sheet, or document body, extracted into the EDN graph.",
+        "description": "An individual zip entry within an OOXML package, representing a document part such as a slide, sheet, or section.",
         "displayName": "OOXML Part",
         "icon": {
           "color": "#2D72D2",
@@ -1579,6 +1831,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "byteSize": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ByteSize",
+            "rid": "ri.OoxmlPart.byteSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OoxmlPart.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "contentType": {
             "dataType": {
               "type": "string"
@@ -1639,18 +1915,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "extractionTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ExtractionTimestamp",
-            "rid": "ri.OoxmlPart.extractionTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1687,12 +1951,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OoxmlPart.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "partName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "PartName",
             "rid": "ri.OoxmlPart.partName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OoxmlPart.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1733,7 +2021,7 @@
     "VisualOutput": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1742,10 +2030,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceGraphs",
-          "cardinality": "MANY",
-          "displayName": "sourceGraphs",
-          "linkTypeRid": "ri.VisualOutput.renders-from-graph.CausalGraph",
+          "apiName": "sourceGraph",
+          "cardinality": "ONE",
+          "displayName": "sourceGraph",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CausalGraph.renders-visual.VisualOutput",
           "objectTypeApiName": "CausalGraph",
           "status": "ACTIVE"
         }
@@ -1754,7 +2043,7 @@
         "aliases": [],
         "apiName": "VisualOutput",
         "datasources": [],
-        "description": "A rendered inspection artifact such as DOT, GraphML, or SVG output derived from the causal graph for human review.",
+        "description": "A rendered graph visualization artifact (DOT, GraphML, or SVG) produced from a causal graph.",
         "displayName": "Visual Output",
         "icon": {
           "color": "#2D72D2",
@@ -1764,6 +2053,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VisualOutput.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1848,36 +2149,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputFormat": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OutputFormat",
-            "rid": "ri.VisualOutput.outputFormat",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VisualOutput.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputPath": {
+          "outputFilePath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OutputPath",
-            "rid": "ri.VisualOutput.outputPath",
+            "displayName": "OutputFilePath",
+            "rid": "ri.VisualOutput.outputFilePath",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "renderTimestamp": {
+          "renderFormat": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RenderFormat",
+            "rid": "ri.VisualOutput.renderFormat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RenderTimestamp",
-            "rid": "ri.VisualOutput.renderTimestamp",
+            "displayName": "RenderedAt",
+            "rid": "ri.VisualOutput.renderedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VisualOutput.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1914,54 +2239,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "officeOoxmlGraphGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "officeOoxmlGraphGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.office-ooxml-graph-to-repository-anchor.OoxmlPackage",
+          "objectTypeApiName": "OoxmlPackage",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "officeOoxmlGraphDomainItems",
+          "cardinality": "MANY",
+          "displayName": "officeOoxmlGraphDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.office-ooxml-graph-to-canonical-parent.OoxmlPackage",
+          "objectTypeApiName": "OoxmlPackage",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOffice",
-    "description": "Ontology for Microsoft Office Open XML package inspection, EDN graph extraction, and non-destructive causal payload embedding.",
+    "description": "Ontology for Microsoft Office Open XML package extraction, causal graph embedding, and non-destructive payload round-trip management.",
     "displayName": "Office OOXML Graph Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-office-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

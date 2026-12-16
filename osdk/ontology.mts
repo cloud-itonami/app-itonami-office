@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-office under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objOoxmlPackage = defineObject({
   apiName: "OoxmlPackage",
   displayName: "OOXML Package",
   pluralDisplayName: "OOXML Packages",
-  description: "A Microsoft Office Open XML zip package (.pptx, .xlsx, .docx) that serves as the source artifact for graph extraction and embedding.",
+  description: "A Microsoft Office Open XML zip package (.pptx, .xlsx, .docx) registered for graph extraction and embedding.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     packageFormat: str(),
-    sourcePath: str(),
-    byteSize: int(),
-    lastModified: ts(),
-    isEmbedded: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceFilePath: str(),
+    registeredAt: ts(),
+    hasEmbeddedPayload: bool(),
+    totalPartCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +155,7 @@ export const objOoxmlPart = defineObject({
   apiName: "OoxmlPart",
   displayName: "OOXML Part",
   pluralDisplayName: "OOXML Parts",
-  description: "An individual named part within an OOXML package, such as a slide, sheet, or document body, extracted into the EDN graph.",
+  description: "An individual zip entry within an OOXML package, representing a document part such as a slide, sheet, or section.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -118,11 +165,14 @@ export const objOoxmlPart = defineObject({
     contentType: str(),
     isTextBearing: bool(),
     naturalOrder: int(),
-    extractionTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    byteSize: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +182,24 @@ export const objCausalGraph = defineObject({
   apiName: "CausalGraph",
   displayName: "Causal Graph",
   pluralDisplayName: "Causal Graphs",
-  description: "A portable EDN graph representation extracted from an OOXML package, capturing structural and semantic relationships between parts.",
+  description: "An EDN graph extracted from OOXML parts, representing document structure, relationships, and semantic edges.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    graphVersion: str(),
+    graphFormat: str(),
     nodeCount: int(),
     edgeCount: int(),
-    embeddingDepth: int(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    extractedAt: ts(),
+    hasLocalEmbeddings: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +209,24 @@ export const objEmbeddedPayload = defineObject({
   apiName: "EmbeddedPayload",
   displayName: "Embedded Payload",
   pluralDisplayName: "Embedded Payloads",
-  description: "Theocz/causal.edn payload embedded back into an OOXML package as a non-destructive addition without rewriting existing Office XML parts.",
+  description: "An ocz/causal.edn payload embedded back into an OOXML package for non-destructive round-trip storage.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    payloadPath: str(),
-    payloadSize: int(),
+    payloadDigest: str(),
+    embeddedAt: ts(),
     isIdempotent: bool(),
-    embedTimestamp: ts(),
-    metadataEscaped: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    payloadSizeBytes: int(),
+    metadataPreserved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,28 +236,31 @@ export const objVisualOutput = defineObject({
   apiName: "VisualOutput",
   displayName: "Visual Output",
   pluralDisplayName: "Visual Outputs",
-  description: "A rendered inspection artifact such as DOT, GraphML, or SVG output derived from the causal graph for human review.",
+  description: "A rendered graph visualization artifact (DOT, GraphML, or SVG) produced from a causal graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    outputFormat: str(),
-    outputPath: str(),
+    renderFormat: str(),
+    renderedAt: ts(),
+    outputFilePath: str(),
     isEscaped: bool(),
-    renderTimestamp: ts(),
     diagnosisType: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsPart = defineLink({
-  apiName: "containsPart",
+export const linkContainsOoxmlPart = defineLink({
+  apiName: "containsOoxmlPart",
   one: {
     object: objOoxmlPackage,
     metadata: {
@@ -223,31 +282,77 @@ export const linkContainsPart = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkExtractedFromPackage = defineLink({
-  apiName: "extractedFromPackage",
+export const linkProducesCausalGraph = defineLink({
+  apiName: "producesCausalGraph",
   one: {
-    object: objCausalGraph,
+    object: objOoxmlPackage,
     metadata: {
-      apiName: "sourcePackages",
-      displayName: "sourcePackages",
-      pluralDisplayName: "sourcePackages",
+      apiName: "graphs",
+      displayName: "graphs",
+      pluralDisplayName: "graphs",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOoxmlPackage,
+    object: objCausalGraph,
     metadata: {
-      apiName: "derivedGraph",
-      displayName: "derivedGraph",
-      pluralDisplayName: "derivedGraph",
+      apiName: "sourcePackage",
+      displayName: "sourcePackage",
+      pluralDisplayName: "sourcePackage",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEmbedsIntoPackage = defineLink({
-  apiName: "embedsIntoPackage",
+export const linkEmbedsPayload = defineLink({
+  apiName: "embedsPayload",
+  one: {
+    object: objCausalGraph,
+    metadata: {
+      apiName: "payloads",
+      displayName: "payloads",
+      pluralDisplayName: "payloads",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEmbeddedPayload,
+    metadata: {
+      apiName: "sourceGraph",
+      displayName: "sourceGraph",
+      pluralDisplayName: "sourceGraph",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRendersVisual = defineLink({
+  apiName: "rendersVisual",
+  one: {
+    object: objCausalGraph,
+    metadata: {
+      apiName: "visuals",
+      displayName: "visuals",
+      pluralDisplayName: "visuals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVisualOutput,
+    metadata: {
+      apiName: "sourceGraph",
+      displayName: "sourceGraph",
+      pluralDisplayName: "sourceGraph",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkTargetsPackage = defineLink({
+  apiName: "targetsPackage",
   one: {
     object: objEmbeddedPayload,
     metadata: {
@@ -260,70 +365,89 @@ export const linkEmbedsIntoPackage = defineLink({
   toMany: {
     object: objOoxmlPackage,
     metadata: {
-      apiName: "embeddedPayload",
-      displayName: "embeddedPayload",
-      pluralDisplayName: "embeddedPayload",
+      apiName: "embeddingPayload",
+      displayName: "embeddingPayload",
+      pluralDisplayName: "embeddingPayload",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRendersFromGraph = defineLink({
-  apiName: "rendersFromGraph",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "officeOoxmlGraphToRepositoryAnchor",
   one: {
-    object: objVisualOutput,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "sourceGraphs",
-      displayName: "sourceGraphs",
-      pluralDisplayName: "sourceGraphs",
+      apiName: "officeOoxmlGraphGovernedRecords",
+      displayName: "officeOoxmlGraphGovernedRecords",
+      pluralDisplayName: "officeOoxmlGraphGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCausalGraph,
+    object: objOoxmlPackage,
     metadata: {
-      apiName: "renderedOutput",
-      displayName: "renderedOutput",
-      pluralDisplayName: "renderedOutput",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkCoversPart = defineLink({
-  apiName: "coversPart",
+export const linkToCanonicalParent = defineLink({
+  apiName: "officeOoxmlGraphToCanonicalParent",
   one: {
-    object: objCausalGraph,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "coveredParts",
-      displayName: "coveredParts",
-      pluralDisplayName: "coveredParts",
+      apiName: "officeOoxmlGraphDomainItems",
+      displayName: "officeOoxmlGraphDomainItems",
+      pluralDisplayName: "officeOoxmlGraphDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOoxmlPart,
+    object: objOoxmlPackage,
     metadata: {
-      apiName: "sourceGraph",
-      displayName: "sourceGraph",
-      pluralDisplayName: "sourceGraph",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterOoxmlPackage = defineCreateObjectAction({
+  objectType: objOoxmlPackage,
+  apiName: "register-ooxml-package",
+  displayName: "Register OOXML Package",
+  description: "Register a new .pptx, .xlsx, or .docx package for graph extraction and payload embedding.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    packageFormat: reqStr(),
+    sourceFilePath: reqStr(),
+    registeredAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionExtractOoxmlGraph = defineCreateObjectAction({
   objectType: objCausalGraph,
   apiName: "extract-ooxml-graph",
   displayName: "Extract OOXML Graph",
-  description: "Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata.",
+  description: "Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    graphVersion: reqStr(),
+    graphFormat: reqStr(),
     nodeCount: reqInt(),
     edgeCount: reqInt(),
     egressPermitted: reqBool(),
@@ -338,12 +462,12 @@ export const actionEmbedCausalPayload = defineCreateObjectAction({
   objectType: objEmbeddedPayload,
   apiName: "embed-causal-payload",
   displayName: "Embed Causal Payload",
-  description: "Embeds the causal graph EDN into an OOXML package as ocz/causal.edn without rewriting existing Office XML parts.",
+  description: "Embed the extracted causal graph back into the OOXML package as ocz/causal.edn without rewriting existing Office XML parts.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    payloadPath: reqStr(),
-    payloadSize: reqInt(),
+    payloadDigest: reqStr(),
+    embeddedAt: reqTs(),
     isIdempotent: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -357,32 +481,13 @@ export const actionRenderGraphVisual = defineCreateObjectAction({
   objectType: objVisualOutput,
   apiName: "render-graph-visual",
   displayName: "Render Graph Visual",
-  description: "Generates DOT, GraphML, or SVG inspection output from a causal graph with proper escaping.",
+  description: "Render a causal graph into DOT, GraphML, or SVG format with proper escaping for inspection output.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    outputFormat: reqStr(),
-    outputPath: reqStr(),
-    isEscaped: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterOoxmlPackage = defineCreateObjectAction({
-  objectType: objOoxmlPackage,
-  apiName: "register-ooxml-package",
-  displayName: "Register OOXML Package",
-  description: "Registers a new OOXML package artifact into the ontology for tracking and downstream processing.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    packageFormat: reqStr(),
-    sourcePath: reqStr(),
-    byteSize: reqInt(),
+    renderFormat: reqStr(),
+    renderedAt: reqTs(),
+    outputFilePath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,12 +500,12 @@ export const actionValidateEmbeddedPayload = defineCreateObjectAction({
   objectType: objEmbeddedPayload,
   apiName: "validate-embedded-payload",
   displayName: "Validate Embedded Payload",
-  description: "Verifies that an embedded causal.edn payload is well-formed, idempotent, and metadata-consistent.",
+  description: "Validate the integrity and digest of an embedded ocz/causal.edn payload, checking idempotency and metadata preservation.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    payloadPath: reqStr(),
-    payloadSize: reqInt(),
+    payloadDigest: reqStr(),
+    embeddedAt: reqTs(),
     isIdempotent: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),

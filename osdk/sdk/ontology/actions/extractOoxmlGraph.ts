@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace extractOoxmlGraph {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,12 +35,6 @@ export namespace extractOoxmlGraph {
       nullable: false;
       type: 'boolean';
     };
-    embeddingDepth: {
-      displayName: 'EmbeddingDepth';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
@@ -47,8 +47,8 @@ export namespace extractOoxmlGraph {
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
+    extractedAt: {
+      displayName: 'ExtractedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -59,17 +59,35 @@ export namespace extractOoxmlGraph {
       nullable: false;
       type: 'string';
     };
-    graphVersion: {
-      displayName: 'GraphVersion';
+    graphFormat: {
+      displayName: 'GraphFormat';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    hasLocalEmbeddings: {
+      displayName: 'HasLocalEmbeddings';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     nodeCount: {
       displayName: 'NodeCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace extractOoxmlGraph {
   };
 
   /**
-   * Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata.
+   * Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly edgeCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly embeddingDepth?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly extractedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly graphVersion: ActionParam.PrimitiveType<'string'>;
+    readonly graphFormat: ActionParam.PrimitiveType<'string'>;
+
+    readonly hasLocalEmbeddings?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly nodeCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace extractOoxmlGraph {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata.
+     * Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: extractOoxmlGraph.Params,
@@ -132,29 +156,32 @@ export namespace extractOoxmlGraph {
 }
 
 /**
- * Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata.
+ * Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} edgeCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} [embeddingDepth]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [extractedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} graphVersion
+ * @param {ActionParam.PrimitiveType<"string">} graphFormat
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasLocalEmbeddings]
  * @param {ActionParam.PrimitiveType<"integer">} nodeCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface extractOoxmlGraph extends ActionDefinition<extractOoxmlGraph.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'extractOoxmlGraph';
-    description: 'Reads an OOXML package, extracts core parts into a portable EDN causal graph, and records extraction metadata.';
+    description: 'Extract the core OOXML parts into a portable EDN causal graph, preserving text entries, named entities, and natural part ordering.';
     displayName: 'Extract OOXML Graph';
     modifiedEntities: {
       CausalGraph: {

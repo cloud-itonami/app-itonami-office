@@ -17,6 +17,7 @@ import type {
 
 export namespace VisualOutput {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'diagnosisType'
     | 'egressPermitted'
@@ -24,17 +25,25 @@ export namespace VisualOutput {
     | 'executionMode'
     | 'governanceStatus'
     | 'isEscaped'
-    | 'outputFormat'
-    | 'outputPath'
-    | 'renderTimestamp'
+    | 'ontologyVerificationState'
+    | 'outputFilePath'
+    | 'renderedAt'
+    | 'renderFormat'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceGraphs: CausalGraph.ObjectSet;
+    readonly sourceGraph: $SingleLinkAccessor<CausalGraph>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace VisualOutput {
     /**
      *   property status: active
      *
-     *   display name: 'OutputFormat'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly outputFormat: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputPath'
+     *   display name: 'OutputFilePath'
      */
-    readonly outputPath: $PropType['string'] | undefined;
+    readonly outputFilePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderTimestamp'
+     *   display name: 'RenderedAt'
      */
-    readonly renderTimestamp: $PropType['timestamp'] | undefined;
+    readonly renderedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenderFormat'
+     */
+    readonly renderFormat: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface VisualOutput extends $ObjectTypeDefinition {
     strictProps: VisualOutput.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VisualOutput';
-    description: 'A rendered inspection artifact such as DOT, GraphML, or SVG output derived from the causal graph for human review.';
+    description: 'A rendered graph visualization artifact (DOT, GraphML, or SVG) produced from a causal graph.';
     displayName: 'Visual Output';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface VisualOutput extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceGraphs: $ObjectMetadata.Link<CausalGraph, true>;
+      sourceGraph: $ObjectMetadata.Link<CausalGraph, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface VisualOutput extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OutputFormat'
+       *   display name: 'OntologyVerificationState'
        */
-      outputFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputPath'
+       *   display name: 'OutputFilePath'
        */
-      outputPath: $PropertyDef<'string', 'nullable', 'single'>;
+      outputFilePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderTimestamp'
+       *   display name: 'RenderedAt'
        */
-      renderTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenderFormat'
+       */
+      renderFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
